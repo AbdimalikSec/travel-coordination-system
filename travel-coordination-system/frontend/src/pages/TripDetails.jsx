@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { useParams } from "react-router-dom";
 import Navbar from "../components/Navbar";
 import Sidebar from "../components/Sidebar";
@@ -8,12 +8,13 @@ import { endpoints } from "../api/endpoints";
 
 export default function TripDetails() {
   const { id } = useParams();
-  const { token } = useAuth();
+  const { token, user } = useAuth();
   const api = createApi(token);
 
   const [data, setData] = useState(null);
   const [msg, setMsg] = useState("");
-  const [loading, setLoading] = useState(false);
+  const [loadingJoin, setLoadingJoin] = useState(false);
+  const [loadingLeave, setLoadingLeave] = useState(false);
 
   async function load() {
     const res = await api.get(`${endpoints.trips}/${id}`);
@@ -25,9 +26,23 @@ export default function TripDetails() {
     // eslint-disable-next-line
   }, [id]);
 
+  // ✅ FRONTEND DEFENSIVE FILTER: remove deleted users + admins
+  const validParticipants = useMemo(() => {
+    return (data?.participants || []).filter(
+      p => p?.userId && p.userId?.name && p.userId?.role !== "admin"
+    );
+  }, [data]);
+
+  // ✅ is current user already joined?
+  const isJoined = useMemo(() => {
+    const userId = user?.id || user?._id;
+    if (!userId) return false;
+    return validParticipants.some(p => String(p.userId?._id) === String(userId));
+  }, [validParticipants, user]);
+
   async function join() {
     setMsg("");
-    setLoading(true);
+    setLoadingJoin(true);
     try {
       await api.post(`${endpoints.trips}/${id}/join`);
       await load();
@@ -35,7 +50,25 @@ export default function TripDetails() {
     } catch (e) {
       setMsg(e?.response?.data?.message || "Failed to join");
     } finally {
-      setLoading(false);
+      setLoadingJoin(false);
+    }
+  }
+
+  async function leave() {
+    setMsg("");
+    const ok = window.confirm("Leave this trip?");
+    if (!ok) return;
+
+    setLoadingLeave(true);
+    try {
+      // ✅ backend route already exists
+      await api.delete(`${endpoints.trips}/${id}/leave`);
+      await load();
+      setMsg("You left this trip ✅");
+    } catch (e) {
+      setMsg(e?.response?.data?.message || "Failed to leave");
+    } finally {
+      setLoadingLeave(false);
     }
   }
 
@@ -57,11 +90,6 @@ export default function TripDetails() {
   }
 
   const trip = data.trip;
-
-  // ✅ FRONTEND DEFENSIVE FILTER: remove deleted users + admins
-  const validParticipants = (data.participants || []).filter(
-    p => p?.userId && p.userId?.name && p.userId?.role !== "admin"
-  );
 
   return (
     <div className="layout">
@@ -88,13 +116,39 @@ export default function TripDetails() {
           <div className="grid2">
             <div className="card">
               <div className="card-head">
-                <h3 className="card-title">Join this trip</h3>
+                <h3 className="card-title">Participation</h3>
+                <span className="chip">{validParticipants.length} joined</span>
               </div>
-              <p className="card-desc">Participate and travel together with others.</p>
 
-              <button className="btn primary full" onClick={join} disabled={loading}>
-                {loading ? "Joining..." : "Join Trip"}
-              </button>
+              <p className="card-desc">
+                Join to collaborate with others going to the same destination.
+              </p>
+
+              {/* ✅ Toggle Join/Leave */}
+              {!isJoined ? (
+                <button
+                  className="btn primary full"
+                  onClick={join}
+                  disabled={loadingJoin || loadingLeave}
+                >
+                  {loadingJoin ? "Joining..." : "Join Trip"}
+                </button>
+              ) : (
+                <button
+                  className="btn danger full"
+                  onClick={leave}
+                  disabled={loadingJoin || loadingLeave}
+                >
+                  {loadingLeave ? "Leaving..." : "Leave Trip"}
+                </button>
+              )}
+
+              {/* Optional hint */}
+              {isJoined && (
+                <p className="muted" style={{ marginTop: 10 }}>
+                  You can re-join anytime.
+                </p>
+              )}
             </div>
 
             <div className="card">

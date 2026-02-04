@@ -8,7 +8,6 @@ import destinationRoutes from "./routes/destinations.routes.js";
 import tripRoutes from "./routes/trips.routes.js";
 import dashboardRoutes from "./routes/dashboard.routes.js";
 
-import { setupPassport } from "./config/passport.js";
 import { env } from "./config/env.js";
 
 export function createApp() {
@@ -18,8 +17,7 @@ export function createApp() {
   app.use(express.json());
   app.use(morgan("dev"));
 
-  app.use(passport.initialize());
-  setupPassport();
+
 
   app.get("/", (req, res) => res.json({ message: "Travel Coordination API running" }));
 

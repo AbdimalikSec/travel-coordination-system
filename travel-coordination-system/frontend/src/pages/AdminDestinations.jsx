@@ -18,7 +18,9 @@ export default function AdminDestinations() {
     setList(res.data);
   }
 
-  useEffect(() => { load().catch(() => {}); }, []);
+  useEffect(() => {
+    load().catch(() => {});
+  }, []);
 
   async function create(e) {
     e.preventDefault();
@@ -50,11 +52,19 @@ export default function AdminDestinations() {
           <div className="page-header">
             <div>
               <h2 className="page-title">Admin · Destinations</h2>
-              <p className="page-subtitle">Create and manage travel destinations.</p>
+              <p className="page-subtitle">
+                Create and manage travel destinations.
+              </p>
             </div>
           </div>
 
-          {msg && <div className={`alert${msg.toLowerCase().includes("fail") ? " error" : ""}`}>{msg}</div>}
+          {msg && (
+            <div
+              className={`alert${msg.toLowerCase().includes("fail") ? " error" : ""}`}
+            >
+              {msg}
+            </div>
+          )}
 
           <div className="stack">
             <div className="card">
@@ -68,8 +78,10 @@ export default function AdminDestinations() {
                   <input
                     placeholder="Oslo"
                     value={form.name}
-                    onChange={e => setForm({ ...form, name: e.target.value })}
+                    onChange={(e) => setForm({ ...form, name: e.target.value })}
                     required
+                    pattern=".*[A-Za-zÀ-ÖØ-öø-ÿ].*"
+                    title="Must contain letters"
                   />
                 </div>
 
@@ -78,8 +90,12 @@ export default function AdminDestinations() {
                   <input
                     placeholder="Norway"
                     value={form.country}
-                    onChange={e => setForm({ ...form, country: e.target.value })}
+                    onChange={(e) =>
+                      setForm({ ...form, country: e.target.value })
+                    }
                     required
+                    pattern=".*[A-Za-zÀ-ÖØ-öø-ÿ].*"
+                    title="Must contain letters"
                   />
                 </div>
 
@@ -88,7 +104,9 @@ export default function AdminDestinations() {
                   <input
                     placeholder="Short note about the destination"
                     value={form.description}
-                    onChange={e => setForm({ ...form, description: e.target.value })}
+                    onChange={(e) =>
+                      setForm({ ...form, description: e.target.value })
+                    }
                   />
                 </div>
 
@@ -114,14 +132,19 @@ export default function AdminDestinations() {
                   </thead>
 
                   <tbody>
-                    {list.map(d => (
+                    {list.map((d) => (
                       <tr key={d._id}>
                         <td style={{ fontWeight: 850 }}>{d.name}</td>
                         <td>{d.country}</td>
-                        <td style={{ color: "rgba(232,238,252,.75)" }}>{d.description}</td>
+                        <td style={{ color: "rgba(232,238,252,.75)" }}>
+                          {d.description}
+                        </td>
                         <td>
                           <div className="actions">
-                            <button className="btn danger" onClick={() => remove(d._id)}>
+                            <button
+                              className="btn danger"
+                              onClick={() => remove(d._id)}
+                            >
                               Delete
                             </button>
                           </div>
@@ -131,7 +154,10 @@ export default function AdminDestinations() {
 
                     {list.length === 0 && (
                       <tr>
-                        <td colSpan="4" style={{ color: "rgba(232,238,252,.7)" }}>
+                        <td
+                          colSpan="4"
+                          style={{ color: "rgba(232,238,252,.7)" }}
+                        >
                           No destinations yet.
                         </td>
                       </tr>
@@ -139,7 +165,6 @@ export default function AdminDestinations() {
                   </tbody>
                 </table>
               </div>
-
             </div>
           </div>
         </div>
